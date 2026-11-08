@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
 const { PDFDocument } = require("@cantoo/pdf-lib");
 const multer = require("multer");
 const icons = require("./icons");
-const { sleep } = require("../../utils/utils");
+const { sleep, prependFirstPage } = require("../../utils/utils");
 const { generateSbiTransactions } = require("./generate");
 const { extractSbiAccountInfo } = require("./extract");
 
@@ -1100,10 +1100,10 @@ async function generateSbiStatement(req, res) {
 
     await browser.close();
 
-    let outputPdfBuffer = pdfBuffer;
+    let outputPdfBuffer = await prependFirstPage(pdfBuffer);
 
     if (accountInfo.password?.trim()) {
-      const pdfDoc = await PDFDocument.load(pdfBuffer);
+      const pdfDoc = await PDFDocument.load(outputPdfBuffer);
 
       pdfDoc.encrypt({
         userPassword: accountInfo.password,
